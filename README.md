@@ -25,6 +25,24 @@ Composants écrits sans framework : BM25 (`bm25.py`), fusion RRF (`fusion.py`), 
 (`agent.py`), client LLM (`llm.py`, avec `requests` seulement) et toutes les métriques (`metriques.py`).
 Le projet n'utilise ni LangChain ni LlamaIndex.
 
+## Résultats
+
+Campagne du 7 décembre 2026 : 40 cas, 3 essais par cas et par niveau, modèle `qwen2.5:3b`.
+
+| Mesure | Niveau 0 | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---:|---:|---:|---:|
+| Exactitude des réponses | 18,3 % | 62,5 % | 58,3 % | 55,8 % |
+| Recall@5 des passages | — | 88,3 % | 81,1 % | 75,0 % |
+| Abstention correcte (cas sans réponse) | 100 % | 100 % | 86,7 % | 73,3 % |
+| pass^3 | 17,5 % | 55,0 % | 47,5 % | 47,5 % |
+| Tokens d'entrée par demande | 406 | 1 431 | 3 790 | 4 365 |
+| Latence médiane par demande | 0,4 s | 1,0 s | 3,1 s | 3,6 s |
+
+Le RAG apporte l'essentiel du gain. Avec ce petit modèle, l'agent et la recherche corrective n'améliorent
+pas l'exactitude et coûtent environ trois fois plus de tokens. Le tableau complet, la comparaison cas par
+cas et les variantes du niveau 1 sont dans `rapport/tableau_resultats.md`, les erreurs de chaque niveau
+dans `rapport/erreurs.md`.
+
 ## Installation
 
 Prérequis : Python 3.9 ou plus, et [Ollama](https://ollama.com) pour faire tourner le LLM en local,
@@ -119,7 +137,7 @@ data/catalogue.json      fiches structurées : formations, études de cas, servi
 src/assistant/           le système : recherche, niveaux, agent, outils, métriques
 scripts/                 collecte, index, contrôles, démonstration
 tests/                   tests unitaires, sans réseau ni LLM
-rapport/                 tableaux et listes d'erreurs produits par eval.py
+rapport/                 tableaux et listes d'erreurs produits par eval.py, plan de la vidéo
 ```
 
 ## Tests
