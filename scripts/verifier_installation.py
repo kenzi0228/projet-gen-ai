@@ -51,7 +51,7 @@ def main() -> None:
         else:
             correct = False
             print(f"Appel d'outil : le modèle n'a pas appelé « calculer » (réponse : {reponse.contenu[:120]!r}).")
-            print("  Choisissez un modèle qui gère les outils (par exemple qwen2.5:7b, llama3.1:8b, mistral-nemo).")
+            print("  Choisissez un modèle qui gère les outils (par exemple qwen2.5:3b, qwen2.5:7b, llama3.2).")
         vecteur = client.plonger(["test"])[0]
         print(f"Embeddings : OK (dimension {len(vecteur)})")
     except ErreurLLM as erreur:

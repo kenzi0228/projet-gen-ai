@@ -17,7 +17,7 @@ DEFAUTS: dict[str, Any] = {
     "llm": {
         "fournisseur": "ollama",  # "ollama" ou "openai" (toute API compatible OpenAI)
         "url": "http://localhost:11434",
-        "modele": "qwen2.5:7b",
+        "modele": "qwen2.5:3b",
         "temperature": 0.3,
         "num_ctx": 8192,
         "max_tokens": 800,

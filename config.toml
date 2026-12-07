@@ -4,7 +4,7 @@
 # "ollama" (local, gratuit) ou "openai" pour toute API compatible OpenAI (Mistral, OpenAI, Groq...).
 fournisseur = "ollama"
 url = "http://localhost:11434"
-modele = "qwen2.5:7b"
+modele = "qwen2.5:3b"      # tient entièrement dans 4 Go de mémoire graphique
 temperature = 0.3        # identique aux quatre niveaux
 num_ctx = 8192           # fenêtre de contexte demandée à Ollama
 max_tokens = 800

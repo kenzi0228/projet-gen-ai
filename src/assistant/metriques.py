@@ -24,17 +24,17 @@ from .textes import nombres, normaliser, phrases, tokeniser
 
 TYPES = ("documents", "multi", "sans_reponse", "ambigu")
 
+# Formules d'abstention, cherchées dans le texte normalisé (minuscules, sans accents ni apostrophes).
 MARQUEURS_ABSTENTION = (
-    "je ne sais pas",
-    "je n ai pas cette information",
-    "je n ai pas l information",
-    "je ne dispose pas",
-    "aucune information",
-    "ne figure pas dans",
-    "n est pas mentionne",
-    "n est pas precise",
-    "n est pas indique",
-    "pas en mesure de repondre",
+    r"je ne sais pas",
+    r"je n ai (pas|aucun)",
+    r"je ne (peux|suis|dispose|trouve|connais|possede)\b[^.!?]{0,30}\bpas\b",
+    r"\b(aucune?|pas d) (information|donnee|indication|mention|detail|element|chiffre|tarif|prix)",
+    r"(information|donnee|detail|chiffre|tarif|prix|numero|date|montant)s?\b[^.!?]{0,60}\b(n est|ne sont|n a|n ont) pas\b",
+    r"\b(n est|ne sont) pas (mentionne|precise|indique|fourni|disponible|publie|communique|specifie|renseigne)",
+    r"ne (figure|figurent|apparait|apparaissent) pas",
+    r"ne (mentionne|mentionnent|precise|precisent|indique|indiquent|fournit|fournissent|contient|contiennent) pas",
+    r"pas en mesure de repondre",
 )
 MARQUEURS_PRECISION = (
     "pouvez vous preciser",
@@ -66,8 +66,9 @@ def contient(texte: str, variante: str) -> bool:
 
 # ---------------------------------------------------------------------- lecture de la réponse
 def est_abstention(reponse: str) -> bool:
+    """Le système dit-il qu'il ne sait pas, ou que l'information manque ?"""
     texte = normaliser(reponse)
-    return any(marqueur in texte for marqueur in MARQUEURS_ABSTENTION)
+    return any(re.search(marqueur, texte) for marqueur in MARQUEURS_ABSTENTION)
 
 
 def est_demande_de_precision(reponse: str) -> bool:

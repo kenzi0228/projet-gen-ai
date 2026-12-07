@@ -35,13 +35,17 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows ; sous macOS et Linux : source .venv/bin/activate
 pip install -r requirements.txt
 
-ollama pull qwen2.5:7b          # le LLM des quatre niveaux
+ollama pull qwen2.5:3b          # le LLM des quatre niveaux
 ollama pull bge-m3              # les embeddings, multilingues
 
 python scripts/verifier_installation.py
 ```
 
-Le modèle se change dans `config.toml`. Tout modèle Ollama qui gère les appels d'outils convient. Une
+Les résultats du dépôt ont été produits avec `qwen2.5:3b` sur un ordinateur portable (RTX 3050, 4 Go) :
+le modèle tient entièrement sur la carte graphique, et les embeddings tournent sur le processeur
+(`[embeddings.options]` dans `config.toml`). Le modèle se change dans `config.toml`. Tout modèle Ollama
+qui gère les appels d'outils convient ; `qwen2.5:7b` dépasse 4 Go de mémoire graphique et mettait près de
+50 secondes par réponse au niveau 1 sur cette machine. Une
 API compatible OpenAI (Mistral, OpenAI, Groq) fonctionne aussi : `fournisseur = "openai"`, la clé dans la
 variable d'environnement `LLM_API_KEY`, et les prix dans `[cout]` pour que le coût soit calculé.
 

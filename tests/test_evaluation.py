@@ -51,6 +51,21 @@ def test_exactitude_selon_le_type():
 def test_abstention_et_demande_de_precision():
     assert est_abstention("Je ne sais pas.") and est_abstention("Cette information n’est pas mentionnée dans les passages.")
     assert not est_abstention("La formation dure 7 heures.")
+    for phrase in (
+        "Je ne peux donc pas répondre à votre question avec les informations disponibles.",
+        "Les informations sur les salaires ne sont pas fournies dans les passages.",
+        "Il n'y a pas d'informations disponibles sur ce point.",
+        "Je n'ai pas cette information.",
+        "Les passages ne précisent pas le tarif.",
+        "Aucun tarif n'est publié : aucune information sur le prix.",
+    ):
+        assert est_abstention(phrase), phrase
+    for phrase in (
+        "L'employeur ne voit que des données agrégées et anonymisées, jamais de données individuelles.",
+        "La formation dure 6 heures, en présentiel.",
+        "Un rendez-vous est proposé sous 48 heures en moyenne.",
+    ):
+        assert not est_abstention(phrase), phrase
     assert est_demande_de_precision("De quelle formation s'agit-il ?")
     assert not est_demande_de_precision("La formation dure 7 heures.")
 

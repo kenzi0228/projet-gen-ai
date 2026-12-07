@@ -27,7 +27,8 @@ def charger_cas(fichier: Path) -> list[dict]:
 
 
 def empreinte(fichier: Path) -> str:
-    return hashlib.sha256(fichier.read_bytes()).hexdigest()
+    """Empreinte SHA-256 du jeu de test, indépendante des fins de ligne (Windows ou Unix)."""
+    return hashlib.sha256(fichier.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def lire_resultats(fichier: Path) -> list[dict]:

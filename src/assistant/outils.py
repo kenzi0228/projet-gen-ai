@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .prompts import formater_passage
+from .prompts import RAPPEL_CITATIONS, formater_passage
 from .textes import normaliser, tokeniser
 
 IRREVERSIBLES = {"creer_ticket"}
@@ -67,7 +67,8 @@ SPECIFICATIONS = [
             "name": "calculer",
             "description": (
                 "Évalue une expression arithmétique (+, -, *, /, parenthèses, pourcentages). "
-                "À utiliser pour tout calcul, au lieu de calculer de tête."
+                "À utiliser pour tout calcul, au lieu de calculer de tête. L'expression ne contient que des "
+                "nombres : fais d'abord les recherches, lis leurs résultats, puis appelle cet outil à l'étape suivante."
             ),
             "parameters": {
                 "type": "object",
@@ -114,6 +115,10 @@ _OPERATEURS = {
     ast.Pow: operator.pow,
 }
 _FONCTIONS = {"round": round, "min": min, "max": max, "abs": abs}
+EXPRESSION_REFUSEE = (
+    "expression refusée : elle ne doit contenir que des nombres et des opérateurs, par exemple 10 + 15. "
+    "Lis les nombres dans les résultats déjà obtenus, puis rappelle l'outil avec ces nombres"
+)
 
 
 def evaluer_expression(expression: str) -> float:
@@ -124,7 +129,10 @@ def evaluer_expression(expression: str) -> float:
     texte = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", texte)  # 65 % -> (65/100)
     if len(texte) > 200:
         raise ValueError("expression trop longue")
-    arbre = ast.parse(texte.strip(), mode="eval")
+    try:
+        arbre = ast.parse(texte.strip(), mode="eval")
+    except SyntaxError as erreur:
+        raise ValueError(EXPRESSION_REFUSEE) from erreur
 
     def visiter(noeud: ast.AST) -> float:
         if isinstance(noeud, ast.Expression):
@@ -146,7 +154,7 @@ def evaluer_expression(expression: str) -> float:
             and not noeud.keywords
         ):
             return _FONCTIONS[noeud.func.id](*[visiter(argument) for argument in noeud.args])
-        raise ValueError("expression non autorisée")
+        raise ValueError(EXPRESSION_REFUSEE)
 
     return visiter(arbre)
 
@@ -268,7 +276,8 @@ class BoiteAOutils:
         passages = self.rechercher(requete)
         if not passages:
             return "Aucun passage pertinent n'a été trouvé pour cette requête."
-        return "\n\n".join(formater_passage(self.numero(passage), passage) for passage in passages)
+        texte = "\n\n".join(formater_passage(self.numero(passage), passage) for passage in passages)
+        return f"{texte}\n\n{RAPPEL_CITATIONS}"
 
     def _catalogue(self, arguments: dict) -> str:
         categorie = str(arguments["categorie"]).strip()
@@ -286,7 +295,7 @@ class BoiteAOutils:
         if not fiches:
             return "Le catalogue ne contient aucune fiche dans cette catégorie."
         lignes = [f"[{self.numero(fiche)}] {fiche['texte']} (source : {fiche['url']})" for fiche in fiches]
-        return f"{len(fiches)} fiche(s) :\n" + "\n".join(lignes)
+        return f"{len(fiches)} fiche(s) :\n" + "\n".join(lignes) + f"\n\n{RAPPEL_CITATIONS}"
 
     def _calculer(self, arguments: dict) -> str:
         expression = str(arguments["expression"])

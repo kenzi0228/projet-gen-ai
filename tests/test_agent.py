@@ -91,6 +91,9 @@ def test_agent_lit_un_appel_ecrit_en_json_dans_le_texte(moteur, tmp_path):
     assert trace[0]["outil"] == "calculer" and "13" in trace[0]["resultat"]
     assert texte == "Le total est de 13 heures."
     assert extraire_appels_du_texte("Bonjour, pas d'outil ici {x}", NOMS_OUTILS) == []
+    nomme = extraire_appels_du_texte('Je calcule : [calculer]{"expression":"10 + 15"} puis je réponds.', NOMS_OUTILS)
+    assert nomme == [{"id": "texte_0", "nom": "calculer", "arguments": {"expression": "10 + 15"}}]
+    assert extraire_appels_du_texte("J'utilise calculer pour additionner.", NOMS_OUTILS) == []
 
 
 def test_agent_s_arrete_a_la_limite_d_etapes_et_ne_rejoue_pas_un_appel(moteur, tmp_path):
@@ -106,6 +109,26 @@ def test_agent_s_arrete_a_la_limite_d_etapes_et_ne_rejoue_pas_un_appel(moteur, t
     assert len(outils.journal) == 1  # l'appel identique n'est exécuté qu'une fois
     assert "déjà effectué" in trace[1]["resultat"]
     assert trace[-1]["resultat"] == "limite d'étapes atteinte"
+
+
+def test_agent_relance_une_fois_quand_aucun_outil_n_est_utilise(moteur, tmp_path):
+    client = LLMFactice([
+        reponse("Je ne sais pas."),
+        reponse(appels=[appel("rechercher_documents", requete="cookies durée")]),
+        reponse("Les cookies sont conservés 30 jours [1]."),
+    ])
+    usage = Usage()
+    texte, trace = executer_agent(client, "Durée des cookies ?", boite(moteur, tmp_path), usage)
+    assert texte == "Les cookies sont conservés 30 jours [1]." and usage.appels_llm == 3
+    assert trace[0]["resultat"].startswith("relance") and trace[1]["outil"] == "rechercher_documents"
+
+    # Une demande de précision n'est pas relancée, et la relance n'a lieu qu'une fois.
+    precision = LLMFactice([reponse("Précision nécessaire : de quelle formation parlez-vous ?")])
+    texte, trace = executer_agent(precision, "Durée ?", boite(moteur, tmp_path), Usage())
+    assert texte.startswith("Précision") and trace == []
+    tetu = LLMFactice([reponse("Je ne sais pas."), reponse("Je ne sais toujours pas.")])
+    texte, trace = executer_agent(tetu, "Prix ?", boite(moteur, tmp_path), Usage())
+    assert texte == "Je ne sais toujours pas." and len(trace) == 1
 
 
 def test_agent_demande_confirmation_avant_le_ticket(moteur, tmp_path):

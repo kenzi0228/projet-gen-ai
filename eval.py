@@ -2,7 +2,7 @@
 """Recalcule chaque chiffre du rapport à partir de results.csv, sans appeler le LLM.
 
     python eval.py
-    python eval.py --variante base --modele qwen2.5:7b
+    python eval.py --variante base --modele qwen2.5:3b
 
 Écrit dans rapport/ : tableau_resultats.md, erreurs.md, essais_notes.csv, resultats.json.
 """
