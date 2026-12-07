@@ -1,0 +1,56 @@
+# Configuration du projet. Toute valeur absente reprend le défaut de src/assistant/config.py.
+
+[llm]
+# "ollama" (local, gratuit) ou "openai" pour toute API compatible OpenAI (Mistral, OpenAI, Groq...).
+fournisseur = "ollama"
+url = "http://localhost:11434"
+modele = "qwen2.5:7b"
+temperature = 0.3        # identique aux quatre niveaux
+num_ctx = 8192           # fenêtre de contexte demandée à Ollama
+max_tokens = 800
+delai_s = 900
+# Pour une API payante : fournisseur = "openai", url = "https://api.mistral.ai/v1",
+# la clé est lue dans la variable d'environnement ci-dessous, jamais dans ce fichier.
+cle_api_env = "LLM_API_KEY"
+parametre_graine = "seed"   # "random_seed" pour l'API Mistral
+# Pour un modèle à raisonnement servi par Ollama (qwen3...), décommenter pour couper la réflexion :
+# penser = false
+
+[embeddings]
+fournisseur = "ollama"
+url = "http://localhost:11434"
+modele = "bge-m3"        # multilingue, adapté au français
+lot = 16
+
+# Réglages Ollama propres aux embeddings. Sur une carte graphique de 4 Go, garder les embeddings
+# sur le processeur (num_gpu = 0) évite de décharger le LLM à chaque recherche.
+[embeddings.options]
+num_gpu = 0
+
+[recherche]
+mode = "hybride"         # "hybride" (BM25 + embeddings, fusion RRF), "bm25" ou "dense"
+k = 5                    # passages transmis au LLM
+k_candidats = 30         # candidats de chaque classement avant fusion
+rrf_k0 = 60
+bm25_k1 = 1.5
+bm25_b = 0.75
+
+[decoupage]
+mots_max = 180
+recouvrement = 30
+
+[agent]
+etapes_max = 8
+
+[crag]
+seuil_pertinents = 1     # en dessous, la requête est reformulée et la recherche relancée
+reformulations_max = 1
+
+[evaluation]
+graines = [1, 2, 3]      # une graine par essai, les mêmes pour les quatre niveaux
+
+[cout]
+# 0 en local. Pour une API payante, indiquer le prix par million de tokens : eval.py calcule le coût.
+prix_entree_par_million = 0.0
+prix_sortie_par_million = 0.0
+devise = "EUR"

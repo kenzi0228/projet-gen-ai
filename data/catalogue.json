@@ -1,0 +1,142 @@
+{
+  "_note": "Catalogue saisi à la main à partir des pages publiques de moodwork.com (formations, études de cas, services additionnels). Les ancres servent à scripts/verifier_jeu_de_test.py pour contrôler chaque fiche contre le corpus collecté.",
+  "formations": [
+    {
+      "id": "formation-managers",
+      "nom": "Formation Managers",
+      "public": "managers",
+      "duree_minutes": 80,
+      "format": "e-learning",
+      "objectifs": "détecter les signes de souffrance, adapter sa posture managériale, soutenir son équipe",
+      "source": "solutions/formations",
+      "ancres": ["1h20"]
+    },
+    {
+      "id": "bienveilleurs",
+      "nom": "Devenir bienveilleurs en santé mentale au travail",
+      "public": "bienveilleurs et préventeurs",
+      "duree_minutes": 360,
+      "format": "présentiel",
+      "objectifs": "distinguer les RPS et leurs facteurs de risque, repérer les situations à risque, construire une posture de bienveilleur, développer ses compétences d'écoute et d'accompagnement",
+      "satisfaction": "9,5/10",
+      "source": "solutions/formations",
+      "ancres": ["bienveilleurs", "6h"]
+    },
+    {
+      "id": "charge-de-travail",
+      "nom": "Réguler la charge de travail au sein de son équipe",
+      "public": "managers",
+      "duree_minutes": 420,
+      "format": "présentiel",
+      "objectifs": "définir la charge de travail et ses composantes, analyser ses effets sur la santé, utiliser des outils de diagnostic, initier des actions de régulation",
+      "satisfaction": "9/10",
+      "source": "solutions/formations",
+      "ancres": ["charge de travail", "7h"]
+    }
+  ],
+  "etudes_de_cas": [
+    {
+      "id": "mars-global-services",
+      "client": "Mars Global Services",
+      "secteur": "agroalimentaire",
+      "resultat": "65 % d'adoption à 3 mois, 75 % d'utilisateurs réguliers",
+      "source": "impact/etudes-de-cas/mars-global-services",
+      "ancres": ["65%"]
+    },
+    {
+      "id": "engie-solutions",
+      "client": "ENGIE Solutions",
+      "secteur": "transition énergétique",
+      "resultat": "+30 % d'utilisation pour les fonctions support, déploiement étendu à l'ensemble des salariés en France",
+      "source": "impact/etudes-de-cas/engie-solutions",
+      "ancres": ["30%"]
+    },
+    {
+      "id": "axa",
+      "client": "AXA",
+      "secteur": "assurance",
+      "effectif": "290 employés",
+      "resultat": "70 % des collaborateurs ont téléchargé la solution et fait un bilan dès le premier mois",
+      "source": "impact/etudes-de-cas/axa",
+      "ancres": ["290", "70%"]
+    },
+    {
+      "id": "maisons-et-cites",
+      "client": "Maisons & Cités",
+      "secteur": "habitat social",
+      "resultat": "40 % d'utilisation régulière en 6 mois",
+      "source": "impact/etudes-de-cas/maisons-et-cites",
+      "ancres": ["40%"]
+    },
+    {
+      "id": "fayat-energie-services",
+      "client": "Fayat Energie Services",
+      "secteur": "énergies renouvelables",
+      "resultat": "déploiement sur plusieurs entités du groupe, bilans trimestriels et plans d'action QVT",
+      "source": "impact/etudes-de-cas/fayat-energie-services",
+      "ancres": ["fayat"]
+    },
+    {
+      "id": "identites-mutuelle",
+      "client": "Identités Mutuelle",
+      "secteur": "mutualiste",
+      "effectif": "plus de 100 employés",
+      "resultat": "100 % des enjeux QVT couverts, DUERP inclus",
+      "source": "impact/etudes-de-cas/identites-mutuelle",
+      "ancres": ["100%"]
+    },
+    {
+      "id": "unilabs",
+      "client": "Unilabs",
+      "secteur": "analyses médicales",
+      "resultat": "+50 % d'utilisation dès le pilote, puis déploiement national",
+      "source": "impact/etudes-de-cas/unilabs",
+      "ancres": ["50%"]
+    },
+    {
+      "id": "inli",
+      "client": "In'li",
+      "secteur": "immobilier",
+      "resultat": "utilisation hebdomadaire devenue la norme pour les salariés en télétravail pendant la crise sanitaire",
+      "source": "impact/etudes-de-cas/inli",
+      "ancres": ["teletravail"]
+    }
+  ],
+  "services": [
+    {
+      "id": "index-maturite",
+      "nom": "Index de maturité sur la prévention de la santé mentale organisationnelle",
+      "description": "diagnostic de l'organisation, comparatif sectoriel, rapport de recommandations priorisées et plan d'action construit avec les équipes RH",
+      "source": "solutions/services-additionnels",
+      "ancres": ["maturite"]
+    },
+    {
+      "id": "cartographie-rps",
+      "nom": "Cartographie des risques psychosociaux (RPS)",
+      "description": "analyse quantitative et qualitative par service, site ou catégorie de personnel, livrables conformes au DUERP",
+      "source": "solutions/services-additionnels",
+      "ancres": ["cartographie", "duerp"]
+    },
+    {
+      "id": "ligne-ecoute",
+      "nom": "Ligne d'écoute 24/7",
+      "description": "accompagnement téléphonique par des psychologues et des assistants sociaux diplômés d'État, 24 h/24 et 7 j/7, jours fériés compris, anonyme et confidentiel",
+      "source": "solutions/services-additionnels",
+      "ancres": ["feries"]
+    },
+    {
+      "id": "interventions-urgence",
+      "nom": "Interventions d'urgence et permanence sur site",
+      "description": "psychologues ou assistants sociaux mobilisables sur site en moins de 24 heures, soutien individuel et collectif, permanences planifiées possibles",
+      "source": "solutions/services-additionnels",
+      "ancres": ["moins de 24"]
+    },
+    {
+      "id": "cellules-de-crise",
+      "nom": "Cellules de crise et accompagnement post-incident",
+      "description": "cellule de soutien psychologique activée après un incident grave, débriefings collectifs et individuels, coordination avec la médecine du travail, suivi dans la durée",
+      "source": "solutions/services-additionnels",
+      "ancres": ["cellule"]
+    }
+  ]
+}

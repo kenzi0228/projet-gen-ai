@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+
+# Régénérés par scripts/construire_index.py
+data/index/embeddings.npy
+
+# Tickets créés pendant les démonstrations
+data/tickets.jsonl
