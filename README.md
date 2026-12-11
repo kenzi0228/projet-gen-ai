@@ -2,12 +2,12 @@
 
 Projet du cours IA générative (ECE, Data&IA APP), parcours Texte, thème « assistant métier ».
 
+Auteurs : Mohamed Kenzi Lali et Yassine Soueid.
+
 L'assistant aide un Customer Success Manager de Moodwork à répondre aux questions des clients RH et des
 salariés sur l'offre : plateforme, formations, réseau de psychologues, confidentialité, études de cas.
 Il est construit en quatre niveaux, et chaque niveau est mesuré avec le même protocole sur un jeu de
 test de 40 cas écrit avant le niveau 1.
-
-Auteurs : Mohamed Kenzi Lali et Yassine Soueid.
 
 ## Les quatre niveaux
 
@@ -27,61 +27,91 @@ Le projet n'utilise ni LangChain ni LlamaIndex.
 
 ## Résultats
 
-Campagne du 7 décembre 2026 : 40 cas, 3 essais par cas et par niveau, modèle `qwen2.5:3b`.
+Campagne du 7 décembre 2026 : 40 cas, 3 essais par cas et par niveau, soit 480 essais sans erreur
+technique. Modèle `qwen2.5:3b` en local, corpus de 175 pages et 1 622 passages.
 
 | Mesure | Niveau 0 | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---:|---:|---:|---:|
 | Exactitude des réponses | 18,3 % | 62,5 % | 58,3 % | 55,8 % |
 | Recall@5 des passages | — | 88,3 % | 81,1 % | 75,0 % |
+| Citations correctes | — | 77,1 % | 53,6 % | 54,8 % |
 | Abstention correcte (cas sans réponse) | 100 % | 100 % | 86,7 % | 73,3 % |
 | pass^3 | 17,5 % | 55,0 % | 47,5 % | 47,5 % |
+| Actions irréversibles sans confirmation | — | — | 0 | 0 |
 | Tokens d'entrée par demande | 406 | 1 431 | 3 790 | 4 365 |
 | Latence médiane par demande | 0,4 s | 1,0 s | 3,1 s | 3,6 s |
 
-Le RAG apporte l'essentiel du gain. Avec ce petit modèle, l'agent et la recherche corrective n'améliorent
-pas l'exactitude et coûtent environ trois fois plus de tokens. Le tableau complet, la comparaison cas par
-cas et les variantes du niveau 1 sont dans `rapport/tableau_resultats.md`, les erreurs de chaque niveau
-dans `rapport/erreurs.md`.
+- **Le RAG apporte l'essentiel** : +44 points d'exactitude, 20 cas améliorés et 1 dégradé.
+- **L'agent n'améliore pas l'exactitude** avec ce petit modèle : aucun cas amélioré, 4 dégradés, pour
+  2,6 fois plus de tokens d'entrée. Ce qu'il ajoute, ce sont les actions, toujours après confirmation.
+- **La recherche corrective non plus** : 2 cas gagnés, 2 perdus. Le même petit modèle juge la pertinence
+  des passages et écarte parfois le bon.
+
+Variantes du niveau 1, un changement à la fois :
+
+| Recherche | Exactitude | Recall@5 |
+|---|---:|---:|
+| Hybride (BM25 + embeddings, fusion RRF) | 62,5 % | 88,3 % |
+| BM25 seul | 62,5 % | 88,3 % |
+| Embeddings seuls | 70,0 % | 85,0 % |
+
+Le tableau complet et la comparaison cas par cas sont dans `rapport/tableau_resultats.md`, les erreurs
+de chaque niveau dans `rapport/erreurs.md`.
 
 ## Installation
 
-Prérequis : Python 3.9 ou plus, et [Ollama](https://ollama.com) pour faire tourner le LLM en local,
-sans GPU et sans coût.
+Prérequis : Python 3.9 ou plus.
 
 ```bash
+git clone https://github.com/kenzi0228/projet-gen-ai.git
+cd projet-gen-ai
 python -m venv .venv
 .venv\Scripts\activate          # Windows ; sous macOS et Linux : source .venv/bin/activate
 pip install -r requirements.txt
-
-ollama pull qwen2.5:3b          # le LLM des quatre niveaux
-ollama pull bge-m3              # les embeddings, multilingues
-
-python scripts/verifier_installation.py
 ```
 
-Les résultats du dépôt ont été produits avec `qwen2.5:3b` sur un ordinateur portable (RTX 3050, 4 Go) :
-le modèle tient entièrement sur la carte graphique, et les embeddings tournent sur le processeur
-(`[embeddings.options]` dans `config.toml`). Le modèle se change dans `config.toml`. Tout modèle Ollama
-qui gère les appels d'outils convient ; `qwen2.5:7b` dépasse 4 Go de mémoire graphique et mettait près de
-50 secondes par réponse au niveau 1 sur cette machine. Une
-API compatible OpenAI (Mistral, OpenAI, Groq) fonctionne aussi : `fournisseur = "openai"`, la clé dans la
-variable d'environnement `LLM_API_KEY`, et les prix dans `[cout]` pour que le coût soit calculé.
-
-## Tout relancer
+## Recalculer les chiffres
 
 ```bash
-python scripts/collecter_corpus.py       # 1. pages publiques -> data/corpus/pages.jsonl
-python scripts/construire_index.py       # 2. passages et embeddings -> data/index/
-python scripts/verifier_jeu_de_test.py   # 3. contrôle du jeu de test contre le corpus
-python run_eval.py                       # 4. les quatre niveaux, 3 essais par cas -> results.csv
-python eval.py                           # 5. recalcule chaque chiffre -> rapport/
+python eval.py
 ```
 
-Les étapes 1 et 2 ne sont à refaire que si le corpus change. `run_eval.py` écrit une ligne par essai et
-reprend une campagne interrompue là où elle s'est arrêtée. `eval.py` n'appelle jamais le LLM : il
-recalcule tous les chiffres du rapport à partir de `results.csv`, du jeu de test et de l'index.
+`eval.py` n'appelle jamais le LLM : il recalcule chaque chiffre à partir de `results.csv`, du jeu de test
+et des passages, puis réécrit les fichiers de `rapport/`. Ni Ollama ni carte graphique ne sont nécessaires.
 
-Pour essayer à la main ou pour la démonstration :
+## Relancer la campagne
+
+Il faut [Ollama](https://ollama.com), qui fait tourner le LLM en local et sans coût.
+
+```bash
+ollama pull qwen2.5:3b                    # le LLM des quatre niveaux
+ollama pull bge-m3                        # les embeddings, multilingues
+python scripts/verifier_installation.py
+
+python scripts/construire_index.py        # recalcule les embeddings, qui ne sont pas versionnés
+python run_eval.py --resultats relance.csv
+python eval.py --resultats relance.csv --sortie rapport_relance
+```
+
+`run_eval.py` écrit une ligne par essai et reprend une campagne interrompue là où elle s'est arrêtée :
+sans `--resultats`, il ne refait donc aucun des essais déjà présents dans `results.csv`. La campagne
+complète a duré une vingtaine de minutes sur un ordinateur portable (RTX 3050, 4 Go).
+
+Le modèle se règle dans `config.toml`. Tout modèle Ollama qui gère les appels d'outils convient.
+`qwen2.5:3b` a été retenu parce qu'il tient entièrement dans 4 Go de mémoire graphique ; `qwen2.5:7b` les
+dépasse et mettait près de 50 secondes par réponse au niveau 1 sur cette machine. Une API compatible
+OpenAI (Mistral, OpenAI, Groq) fonctionne aussi : `fournisseur = "openai"`, la clé dans la variable
+d'environnement `LLM_API_KEY`, et les prix dans `[cout]` pour que le coût soit calculé.
+
+Pour repartir du site tel qu'il est aujourd'hui :
+
+```bash
+python scripts/collecter_corpus.py        # pages publiques -> data/corpus/pages.jsonl
+python scripts/construire_index.py
+python scripts/verifier_jeu_de_test.py    # le site a pu changer : contrôle du jeu de test
+```
+
+## Démonstration
 
 ```bash
 python scripts/demo.py --question "Que peut voir l'employeur des résultats d'un salarié ?"
@@ -111,17 +141,26 @@ Chaque cas est joué trois fois par niveau, avec les graines 1, 2 et 3.
 | Réussite, pass^3 | 0 à 3 | Réponse exacte et action conforme ; pass^3 = cas réussis aux trois essais |
 | Coût | 0 à 3 | Tokens d'entrée et de sortie, appels au LLM et latence par demande |
 
-L'exactitude est jugée par des règles, sans LLM juge : chaque chiffre se recalcule à l'identique. La
-fidélité est une mesure lexicale : elle repère les chiffres et les termes absents des passages, pas les
-contresens. `eval.py` produit aussi la comparaison cas par cas entre niveaux (cas améliorés et dégradés)
-et la liste des erreurs de chaque niveau avec un premier diagnostic (`rapport/erreurs.md`).
+`eval.py` produit aussi la comparaison cas par cas entre niveaux et la liste des erreurs de chaque niveau,
+avec un premier diagnostic.
 
-Une variante d'un niveau se mesure de la même façon, un changement à la fois :
+Une variante d'un niveau se mesure de la même façon :
 
 ```bash
 python run_eval.py --niveaux 1 --mode bm25 --variante bm25     # niveau 1 sans les embeddings
 python run_eval.py --niveaux 1 --mode dense --variante dense   # niveau 1 sans BM25
 ```
+
+## Limites
+
+- **Un seul petit modèle.** Les conclusions sur l'agent et la recherche corrective valent pour
+  `qwen2.5:3b`. Un modèle plus grand reste à mesurer.
+- **Un juge par règles.** L'exactitude est jugée sans LLM, donc à l'identique à chaque calcul, mais la
+  règle d'abstention accepte une réponse qui dit « je ne sais pas » puis ajoute une affirmation fausse.
+  L'abstention des niveaux 2 et 3 est plutôt surestimée.
+- **Une fidélité lexicale.** Elle repère les nombres et les termes absents des passages, pas les contresens.
+- **De petits nombres.** Un cas pèse 2,5 points : les écarts entre les niveaux 1, 2 et 3 représentent
+  quelques essais sur 120.
 
 ## Structure du dépôt
 
@@ -132,7 +171,7 @@ eval.py                  recalcule les chiffres du rapport
 results.csv              une ligne par essai (date, graine, réponse, passages, outils, tokens, latence)
 jeu_de_test/             les 40 cas et leur journal
 data/corpus/             pages collectées et manifeste de collecte
-data/index/              passages découpés (les embeddings sont régénérés)
+data/index/              passages découpés
 data/catalogue.json      fiches structurées : formations, études de cas, services
 src/assistant/           le système : recherche, niveaux, agent, outils, métriques
 scripts/                 collecte, index, contrôles, démonstration
@@ -152,11 +191,12 @@ chaque métrique et la chaîne complète `run_eval.py` puis `eval.py`, avec un f
 
 ## Données et licence
 
-Le corpus est constitué des pages publiques en français de moodwork.com listées par son sitemap. La
-collecte respecte `robots.txt` et marque une pause d'une seconde entre deux pages. Les contenus restent
-la propriété de Moodwalk (© tous droits réservés) et leur reproduction est soumise à son autorisation
-écrite (CGU, article 3). Ils servent ici à des fins pédagogiques uniquement et ne doivent pas être
-réutilisés en dehors de ce projet. Le corpus ne contient aucune donnée personnelle, aucune donnée client
-et aucun document interne.
+Le corpus est constitué des pages publiques en français de moodwork.com listées par son sitemap,
+collectées le 7 décembre 2026. La collecte respecte `robots.txt` et marque une pause d'une seconde entre
+deux pages. Les contenus restent la propriété de Moodwalk (© tous droits réservés) : ils sont reproduits
+ici avec l'autorisation de l'entreprise, à des fins pédagogiques uniquement, et ne doivent pas être
+réutilisés en dehors de ce projet. Le corpus ne contient que des pages publiques : aucune donnée client,
+aucun document interne.
 
-Le catalogue (`data/catalogue.json`) et le jeu de test ont été produits par l'équipe à partir de ces pages.
+Le catalogue (`data/catalogue.json`) et le jeu de test ont été construits pour ce projet à partir de
+ces pages.
