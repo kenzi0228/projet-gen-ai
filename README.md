@@ -74,10 +74,12 @@ pip install -r requirements.txt
 
 ```bash
 python eval.py
+python scripts/tracer_resultats.py
 ```
 
 `eval.py` n'appelle jamais le LLM : il recalcule chaque chiffre à partir de `results.csv`, du jeu de test
 et des passages, puis réécrit les fichiers de `rapport/`. Ni Ollama ni carte graphique ne sont nécessaires.
+La seconde commande lit `rapport/resultats.json` et crée trois figures PNG dans `rapport/figures/` pour comparer l’exactitude, le coût et la qualité du RAG.
 
 ## Relancer la campagne
 
@@ -177,6 +179,7 @@ src/assistant/           le système : recherche, niveaux, agent, outils, métri
 scripts/                 collecte, index, contrôles, démonstration
 tests/                   tests unitaires, sans réseau ni LLM
 rapport/                 tableaux et listes d'erreurs produits par eval.py, plan de la vidéo
+rapport/figures/          figures PNG produites par tracer_resultats.py
 ```
 
 ## Tests
